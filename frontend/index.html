@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>BlendView — Free 3D Assets</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="left">
+      <a class="logo" href="/">BlendView</a>
+      <nav class="top-nav-short">
+        <a href="/">Каталог</a>
+      </nav>
+    </div>
+
+    <div class="right-controls" id="header-controls"></div>
+  </div>
+
+  <div class="categories" id="categories"></div>
+</header>
+
+<main class="container">
+  <div class="asset-grid" id="assets"></div>
+</main>
+
+<!-- Drawer container (created if missing) -->
+<div id="ui-drawer" class="drawer" style="display:none"></div>
+
+<!-- Toast container (optional, created dynamically by JS if not present) -->
+<div id="toast-container-blendview" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Templates -->
+<template id="category-template"><button class="category-pill">Категория</button></template>
+<template id="notif-template"><div class="notif-item"><div class="type">🔔</div><div class="body"><div class="title"></div><div class="time small muted"></div></div></div></template>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/notifications.js"></script>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/catalog.js"></script>
+<script src="/js/header.js"></script>
+</body>
+</html>

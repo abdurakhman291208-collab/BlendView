@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Корзина | BlendView</title>
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/css/cart.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="left"><a class="logo" href="/">BlendView</a></div>
+    <div class="right-controls" id="header-controls"></div>
+  </div>
+</header>
+
+<main class="container">
+  <h1>Корзина</h1>
+  <p class="muted" style="margin-top:6px">Здесь вы можете просмотреть выбранные ассеты и скачать их одним кликом.</p>
+  <div id="cart-root">Загрузка...</div>
+</main>
+
+<!-- Drawer container -->
+<div id="ui-drawer" class="drawer" style="display:none"></div>
+
+<!-- Toast container (optional, created dynamically by JS if not present) -->
+<div id="toast-container-blendview" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script type="module" src="/js/main.js"></script>
+<script type="module" src="/js/notifications.js"></script>
+<script type="module" src="/js/app.js"></script>
+<script type="module" src="/js/cart.js"></script>
+<script src="/js/header.js"></script> 
+</body>
+</html>

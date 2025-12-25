@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Asset | BlendView</title>
+  <link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="css/asset.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="left"><a class="logo" href="index.html">BlendView</a></div>
+    <div class="right-controls" id="header-controls"></div>
+  </div>
+</header>
+
+<main class="container" id="asset">
+  <div id="content">Загрузка...</div>
+</main>
+
+<!-- Drawer container -->
+<div id="ui-drawer" class="drawer" style="display:none"></div>
+
+<!-- Toast container (optional, created dynamically by JS if not present) -->
+<div id="toast-container-blendview" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/notifications.js"></script>
+<script type="module" src="js/app.js"></script>
+<script type="module">
+// Asset page: robust add-to-cart behavior using GET /api/cart/ and dataset slug
+document.addEventListener('DOMContentLoaded', async () => {
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const slugParam = params.get('slug');
+  const target = document.getElementById('content');
+
+  // Utility: read CSRF token from cookie or meta tag
+  function getCSRFToken(){
+    const name = 'csrftoken=';
+    const cookies = document.cookie.split(';').map(s => s.trim());
+    for (const c of cookies) if (c.startsWith(name)) return decodeURIComponent(c.slice(name.length));
+    const meta = document.querySelector('meta[name="csrf-token"], meta[name="csrfmiddlewaretoken"]');
+    return meta ? meta.getAttribute('content') : '';
+  }
+
+  function setAddState(btn){
+    if (!btn) return;
+    btn.textContent = 'Добавить в корзину';
+    btn.disabled = false;
+    btn.classList.remove('in-cart');
+    btn.setAttribute('aria-pressed', 'false');
+  }
+
+  function setInCart(btn){
+    if (!btn) return;
+    btn.textContent = 'В корзине';
+    btn.disabled = true;
+    btn.classList.add('in-cart');
+    btn.setAttribute('aria-pressed', 'true');
+  }
+
+  async function fetchCart(){
+    try{
+      const r = await fetch('/api/cart/', { credentials: 'same-origin' });
+      if (!r.ok) throw r;
+      return await r.json();
+    }catch(err){
+      console.warn('Не удалось получить корзину:', err);
+      return [];
+    }
+  }
+
+  function extractSlugsFromCart(items = []){
+    return items.map(it => {
+      if (it && it.asset && it.asset.slug) return it.asset.slug;
+      if (it && it.slug) return it.slug;
+      if (it && it.asset_slug) return it.asset_slug;
+      if (typeof it === 'string') return it;
+      return null;
+    }).filter(Boolean);
+  }
+
+  async function postAddToCart(slug){
+    const token = getCSRFToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['X-CSRFToken'] = token;
+    return fetch('/api/cart/add/', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers,
+      body: JSON.stringify({ asset_slug: slug })
+    });
+  }
+
+  try{
+    let url = null;
+    if (id) url = `/api/assets/${id}/`;
+    else if (slugParam) url = `/api/assets/${encodeURIComponent(slugParam)}/`;
+    else { target.innerHTML = '<div class="muted">No id or slug provided</div>'; return }
+
+    const res = await fetch(url);
+    if (!res.ok) { target.innerHTML = '<div class="muted">Asset not found</div>'; return }
+    const a = await res.json();
+    document.title = a.title + ' — BlendView';
+
+    // include data-asset-slug on the button so we can use dataset
+    target.innerHTML = `
+      <div class="asset-hero">
+        <div class="asset-media"><img id="preview" src="${a.preview_image || '/assets/logo.svg'}" alt="${a.title}" /></div>
+        <div class="asset-info">
+          <div class="asset-badges">
+            ${a.is_free ? '<span class="badge large free">FREE</span>' : ''}
+            ${ (a.created_at && (Date.now() - Date.parse(a.created_at) < 1000 * 60 * 60 * 24 * 14)) ? '<span class="badge large new">NEW</span>' : '' }
+          </div>
+          <h1 class="asset-title" id="title">${a.title}</h1>
+          <div class="asset-meta">Категория: <strong>${a.category ? a.category.name : '—'}</strong></div>
+          <div class="asset-actions">
+            <button id="add-to-cart-btn" data-asset-slug="${a.slug}" class="btn add-to-cart">Добавить в корзину</button>
+          </div>
+          <div class="asset-desc">${a.description || ''}</div>
+        </div>
+      </div>
+    `;
+
+    const addBtn = document.querySelector('[data-asset-slug]');
+    if (!addBtn) return;
+    const assetSlug = String(addBtn.dataset.assetSlug || '').trim();
+    if (!assetSlug) return;
+
+    // default state
+    setAddState(addBtn);
+
+    // check server cart for this slug
+    (async () => {
+      const items = await fetchCart();
+      const slugs = extractSlugsFromCart(items);
+      if (slugs.includes(assetSlug)) setInCart(addBtn);
+      else setAddState(addBtn);
+    })();
+
+    // click handler
+    addBtn.addEventListener('click', async (e) => {
+      if (addBtn.disabled || addBtn.classList.contains('in-cart')) return; // don't send if already in cart
+      if (addBtn.dataset.inProgress === '1') return;
+
+      // Always verify auth status with server before attempting to add to cart.
+      // If not authenticated, redirect guest to /register and DO NOT POST.
+      try{
+        const pr = await fetch('/api/profile/', { credentials: 'same-origin' });
+        if (!pr.ok){ location.href = '/register.html'; return; }
+      }catch(e){ location.href = '/register.html'; return; }
+
+      addBtn.dataset.inProgress = '1'; addBtn.classList.add('loading');
+      try{
+        const resp = await postAddToCart(assetSlug);
+        if (resp.ok){ setInCart(addBtn);
+          // persist notification (non-blocking); header listens to events
+          import('./js/notifications.js').then(n => n.createNotification('cart_add', `Модель «${a.title}» добавлена в корзину`)).catch(()=>{ import('./js/toast.js').then(t => t.showNotification(`Модель «${a.title}» добавлена в корзину`,'success')).catch(()=>{}); });
+          window.dispatchEvent(new Event('cart-updated'));
+          window.dispatchEvent(new Event('notification-created'));
+        }
+        else {
+          if (resp.status === 401 || resp.status === 403){ // not authenticated — redirect to login
+            location.href = '/login.html';
+            return;
+          }
+          else {
+            let msg = 'Ошибка при добавлении в корзину';
+            try{ const j = await resp.json(); if (j && j.detail) msg = j.detail; }catch(_){}
+            import('./js/toast.js').then(t => t.showNotification(msg,'error')).catch(()=>{});
+          }
+        }
+      }catch(err){
+        console.error('Network error while adding to cart', err);
+        import('./js/toast.js').then(t => t.error('Сетевая ошибка при добавлении в корзину')).catch(()=>alert('Сетевая ошибка при добавлении в корзину'));
+      }finally{
+        delete addBtn.dataset.inProgress; addBtn.classList.remove('loading');
+      }
+    });
+
+  }catch(e){ console.error(e); target.innerHTML = '<div class="muted">Ошибка загрузки ассета</div>' }
+});
+</script>
+<script src="/js/header.js"></script>
+</body>
+</html>

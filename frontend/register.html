@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Регистрация | BlendView</title>
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="left"><a class="logo" href="/">BlendView</a></div>
+    <div id="header-controls"></div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="auth-wrapper">
+    <div class="card auth-card">
+      <div class="card-body">
+        <h2 class="auth-title">Зарегистрироваться</h2>
+        <form id="register-form">
+          <div style="margin-top:10px"><label>Имя</label><input id="name" name="name" type="text" class="form-control" required></div>
+          <div style="margin-top:10px"><label>Email</label><input id="email" name="email" type="email" class="form-control" required></div>
+          <div style="margin-top:10px"><label>Пароль</label><input id="password" name="password" type="password" class="form-control" required></div>
+          <div style="margin-top:14px"><button type="submit" class="btn">Зарегистрироваться</button></div>
+        </form>
+        <p class="muted" style="margin-top:12px;font-size:13px">У вас уже есть аккаунт? <a href="/login.html">Войдите</a></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  async function ensureCsrf(){ await fetch('/api/auth/csrf/', { credentials: 'same-origin' }); }
+  function getCSRFToken(){ const name='csrftoken='; const cookies=document.cookie.split(';').map(s=>s.trim()); for(const c of cookies) if(c.startsWith(name)) return decodeURIComponent(c.slice(name.length)); return ''; }
+  document.getElementById('register-form').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    await ensureCsrf();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    try{
+      const r = await fetch('/api/auth/register/', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() }, body: JSON.stringify({ name, email, password }) });
+      if (r.ok){ location.href = '/'; return; }
+      let msg = 'Ошибка регистрации'; try{ const j = await r.json(); if (j && j.detail) msg = j.detail }catch(_){ }
+      import('./js/toast.js').then(t=>t.error(msg)).catch(()=>alert(msg));
+    }catch(e){ import('./js/toast.js').then(t=>t.error('Сетевая ошибка')).catch(()=>alert('Сетевая ошибка')) }
+  });
+</script>
+<script type="module" src="/js/main.js"></script>
+<script src="/js/header.js"></script>
+</body>
+</html>

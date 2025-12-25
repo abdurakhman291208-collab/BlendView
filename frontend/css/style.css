@@ -1,0 +1,262 @@
+:root {
+  --bg: #0b0d10;
+  --bg-soft: #14161a;
+  --card: #1e2026;
+  --border: #2a2d36;
+  --text: #e6e8eb;
+  --muted: #9aa0aa;
+  --accent: #5b8cff;
+  --notif-accent: #7b5bff; /* purple badge for notifications */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ================= HEADER ================= */
+
+header {
+  position: sticky;
+  top: 0;
+  background: rgba(11, 13, 16, 0.7);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+
+  /* 🔥 КЛЮЧЕВОЕ */
+  z-index: 1000;
+}
+
+.header-inner {
+  max-width: 1300px;
+  margin: auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header a,
+header button {
+  pointer-events: auto;
+}
+
+/* ================= LOGO ================= */
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* ================= CATEGORIES ================= */
+
+.categories {
+  display: flex;
+  gap: 12px;
+  padding: 20px 24px;
+  overflow-x: auto;
+
+  position: relative;
+  z-index: 1;
+}
+
+.category {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.category:hover,
+.category.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ================= CONTAINER ================= */
+
+.container {
+  max-width: 1300px;
+  margin: auto;
+  padding: 32px 24px;
+
+  position: relative;
+  z-index: 1;
+}
+
+/* ================= GRID ================= */
+
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px;
+  margin-top: 40px;
+
+  position: relative;
+  z-index: 1;
+}
+
+/* ================= ASSET CARD ================= */
+
+.asset-card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04),
+    rgba(255, 255, 255, 0.01)
+  );
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  cursor: pointer;
+
+  position: relative;
+  z-index: 1;
+}
+
+.asset-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(100, 150, 255, 0.12);
+}
+
+/* ================= PREVIEW ================= */
+
+.asset-preview {
+  height: 220px;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at top,
+    rgba(255, 255, 255, 0.15),
+    rgba(0, 0, 0, 0.6)
+  );
+}
+
+.asset-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ================= INFO ================= */
+
+.asset-info {
+  padding: 16px;
+}
+
+.asset-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.asset-category {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 8px;
+}
+
+/* ================= BADGES ================= */
+
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  font-size: 11px;
+  border-radius: 999px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+
+.badge.free {
+  background: linear-gradient(90deg, #00c2a8, #3ec7a6);
+  color: #fff;
+}
+
+.badge.new {
+  background: linear-gradient(90deg, #ffb86b, #ff7a7a);
+  color: #fff;
+}
+
+/* ================= BUTTON ================= */
+
+.btn {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+}
+
+/* ================= EMPTY ================= */
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 60px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty h2 {
+  margin: 0 0 6px 0;
+  font-size: 20px;
+  color: #fff;
+}
+
+.empty p {
+  margin: 0;
+}
+/* === DEBUG FIX: FORCE HEADER CLICK === */
+header {
+  pointer-events: auto !important;
+}
+
+header * {
+  pointer-events: auto !important;
+}
+
+/* всё, что ниже header — не может перекрывать клики */
+.container,
+.asset-grid,
+.asset-card,
+main,
+section {
+  pointer-events: auto;
+}
+header {
+  z-index: 9999 !important;
+  pointer-events: auto !important;
+}
+
+header * {
+  pointer-events: auto !important;
+}

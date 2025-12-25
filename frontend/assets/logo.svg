@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40" viewBox="0 0 160 40" fill="none">
+  <rect rx="8" width="160" height="40" fill="#0b0d10" />
+  <text x="12" y="26" fill="#7c5cff" font-family="Inter, Arial" font-size="18" font-weight="700">Blend</text>
+  <text x="70" y="26" fill="#5cc3ff" font-family="Inter, Arial" font-size="18" font-weight="700">View</text>
+</svg>
